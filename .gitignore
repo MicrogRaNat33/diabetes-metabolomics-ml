@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Entornos virtuales
+.venv/
+venv/
+env/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Datos: nunca se versionan datos crudos
+data/raw/
+data/interim/
+data/processed/
+!data/README.md
+
+# Reportes generados
+reports/figures/*
+!reports/figures/.gitkeep
+
+# SO / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Variables de entorno
+.env
