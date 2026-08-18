@@ -13,10 +13,14 @@ Pasos:
 Diseno fit/transform explicito para evitar fuga de datos (data leakage):
 el espectro de referencia PQN se calcula SOLO con el set de entrenamiento,
 y esa misma referencia se aplica al set de prueba.
+
+Split train/test: estratificado por 'label' para conservar la proporcion
+200 Healthy / 100 T2DM en ambos subconjuntos.
 """
 
 import numpy as np
 import pandas as pd
+from sklearn.model_selection import train_test_split
 
 
 def compute_pqn_reference(X: pd.DataFrame) -> pd.Series:
@@ -70,14 +74,43 @@ def preprocess_transform(X: pd.DataFrame, reference: pd.Series) -> pd.DataFrame:
     return log_transform(X_norm)
 
 
+def split_dataset(df: pd.DataFrame, test_size: float = 0.2, random_state: int = 42):
+    """
+    Separa el dataset en train/test de forma estratificada por 'label',
+    para conservar la proporcion 200 Healthy / 100 T2DM en ambos subsets.
+
+    random_state fijo para reproducibilidad.
+    """
+    metabolite_cols = df.columns.drop("label")
+    X = df[metabolite_cols]
+    y = df["label"]
+
+    X_train, X_test, y_train, y_test = train_test_split(
+        X, y,
+        test_size=test_size,
+        stratify=y,
+        random_state=random_state,
+    )
+    return X_train, X_test, y_train, y_test
+
+
 if __name__ == "__main__":
     from data import load_raw_dataset
 
     df = load_raw_dataset()
-    metabolite_cols = df.columns.drop("label")
-    X = df[metabolite_cols]
+    X_train, X_test, y_train, y_test = split_dataset(df)
 
-    X_processed, reference = preprocess_fit_transform(X)
-    print("Shape procesado:", X_processed.shape)
-    print(X_processed.describe().T[["mean", "std", "min", "50%", "max"]].head(5))
-    
+    print("Train shape:", X_train.shape, "| Test shape:", X_test.shape)
+    print()
+    print("Distribucion train:")
+    print(y_train.value_counts())
+    print()
+    print("Distribucion test:")
+    print(y_test.value_counts())
+
+    X_train_processed, reference = preprocess_fit_transform(X_train)
+    X_test_processed = preprocess_transform(X_test, reference)
+
+    print()
+    print("Train procesado:", X_train_processed.shape)
+    print("Test procesado:", X_test_processed.shape)
